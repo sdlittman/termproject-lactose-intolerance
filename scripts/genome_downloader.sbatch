@@ -12,12 +12,19 @@
 
 set -eo pipefail
 
+#make sure to run this script from the project directory
 #create conda env
 module load miniconda3/20240410
-conda env create -f ../environment.yml
+
+ENV_NAME="termproject"
+if conda env list | grep -qE "^${$ENV_NAME}"; then
+	conda env update -n "$ENV_NAME" -f environment.yml --prune #environment exists, update only
+else
+	conda env create -f environment.yml #if environment doesn't exist, create from yml
+fi
 
 #activate conda env
-conda activate termproject
+conda activate "$ENV_NAME"
 
 #move to project root
 cd "$SLURM_SUBMIT_DIR"

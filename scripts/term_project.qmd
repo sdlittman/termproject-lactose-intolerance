@@ -1,0 +1,11 @@
+---
+title: "Term Project 2, lactose intolerance analysis"
+author: "Sam Littman"
+date: "2026-12-10"
+format: "html"
+---
+
+Notes: 
+- ensure conda env is activated prior to rendering qmd.
+- Run genome_downloader.sh prior to rendering qmd
+

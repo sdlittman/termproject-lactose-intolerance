@@ -1,0 +1,12 @@
+name: termproject
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - bcftools
+  - samtools
+  - python
+  - mafft
+  - matplotlib
+  - pandas
+  - biopython

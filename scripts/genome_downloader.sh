@@ -40,3 +40,13 @@ bcftools query -l ../data/variants/chromosome2.vcf.gz > ../data/populations/vcf_
 echo "-----------------------------------------------------"
 echo "Matching individuals from variant data to population data (only keeping samples present in both)"
 python3 population_panel_filter.py
+
+echo "-----------------------------------------------------"
+echo "Renaming chromosomes to ensure compatability between reference and variants"
+echo "this may take a while"
+printf '2\tchr2\n' > ../data/variants/chr_mapping.txt
+
+bcftools annotate --rename-chrs ../data/variants/chr_mapping.txt --threads 4 -Oz \
+-o ../data/variants/chromosome2_renamed.vcf.gz ./data/variants/chromosome2.vcf.gz
+#create index file for renamed chromosome 2 file
+bcftools index -t ../data/variants/chromosome2_renamed.vcf.gz

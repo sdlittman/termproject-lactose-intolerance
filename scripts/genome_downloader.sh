@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+echo "confirm that termproject env is loaded and running"
 
 echo "-----------------------------------------------------"
 echo "Downloading GRCh38 reference genome"
@@ -7,6 +8,9 @@ curl -L https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr2.fa.gz -
 gunzip ../data/reference/chr2.fa.gz
 mv ../data/reference/chr2.fa ../data/reference/reference.fa
 echo "Download complete"
+echo "creating reference FASTA index"
+samtools faidx ../data/reference/reference.fa 
+echo "Reference FASTA index created"
 
 echo "-----------------------------------------------------"
 echo "Downloading variant files for chromosome 2"

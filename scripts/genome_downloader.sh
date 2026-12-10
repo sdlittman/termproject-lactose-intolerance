@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
+
+#ensure directory is set to the location of this script can run no matter where it is run from
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+#make sure that destination directories exist as well
+mkdir -p ../data/{reference,variants,populations}
+
 echo "confirm that termproject env is loaded and running"
 
 echo "-----------------------------------------------------"
@@ -26,3 +32,7 @@ echo "Downloading population files for all individuals in the study"
 
 curl -L https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/integrated_call_samples_v3.20130502.ALL.panel \
 -o ../data/populations/samples.panel
+
+echo "-----------------------------------------------------"
+echo "Saving list of individuals in the variant cell file (VCF)"
+bcftools query -l ../data/variants/chromosome2.vcf.gz > ../data/populations/vcf_samples.txt

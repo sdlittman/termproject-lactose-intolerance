@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+#stop script from continuing after failed command
+set -euo pipefail
 #ensure directory is set to the location of this script can run no matter where it is run from
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 #make sure that destination directories exist as well
@@ -46,7 +48,9 @@ echo "Renaming chromosomes to ensure compatability between reference and variant
 echo "this may take a while"
 printf '2\tchr2\n' > ../data/variants/chr_mapping.txt
 
-bcftools annotate --rename-chrs ../data/variants/chr_mapping.txt --threads 4 -Oz \
--o ../data/variants/chromosome2_renamed.vcf.gz ./data/variants/chromosome2.vcf.gz
+#rename chromosome to chr2, use additional threads if running on talapas
+bcftools annotate --rename-chrs ../data/variants/chr_mapping.txt -Oz \
+--threads "(( ${SLURM_CPUS_PER_TASK:-1} - 1))" \
+-o ../data/variants/chromosome2_renamed.vcf.gz ../data/variants/chromosome2.vcf.gz
 #create index file for renamed chromosome 2 file
 bcftools index -t ../data/variants/chromosome2_renamed.vcf.gz

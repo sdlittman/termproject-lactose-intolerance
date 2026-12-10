@@ -8,12 +8,15 @@
 #SBATCH --mem=8G
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/genome_download_%j.out
-#SBATCH --error=longs/genome_download_%j.err
+#SBATCH --error=logs/genome_download_%j.err
 
 set -eo pipefail
 
+#create conda env
+module load miniconda3/20240410
+conda env create -f ../environment.yml
+
 #activate conda env
-source"$(conda info --base)/etc/profile.d/conda.sh"
 conda activate termproject
 
 #move to project root

@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-
+'''
+Filters population panel and selects 10 sequences from both GBR and CHB samples
+'''
 import pandas as pd
 from pathlib import Path
+import random
+
 
 #set appropriate root. Should resolve to termproject
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 POPULATIONS_DIR = DATA_DIR / "populations"
+SEED = 21
+NUMBER_PER_POPULATION = 10
+POPULATIONS = ['GBR', "CHB"]
 
 panel = pd.read_csv(POPULATIONS_DIR/"samples.panel", sep="\t")
 
@@ -26,5 +33,28 @@ matched.to_csv(
     sep="\t",
     index=False
 )
+#matched = the panel that I want
+rng = random.Random(SEED)
 
-print("Saved updated panel in data/populations/")
+#select individuals from each of the two populations
+for population in POPULATIONS:
+    eligible = sorted(
+        matched.loc[
+            matched["pop"] == population, "sample"
+        ].tolist()
+    )
+
+    selected = sorted(
+        rng.sample(eligible, NUMBER_PER_POPULATION)
+    )
+
+    #save list for population
+    with open(
+        POPULATIONS_DIR / f"{population}_samples.txt", "w"
+    ) as f:
+        f.write("\n".join(selected) + "\n")
+
+    print(f"Selected individuals for {population}:")
+    for individual in selected:
+        print(f"{individual}")
+

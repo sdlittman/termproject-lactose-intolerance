@@ -4,11 +4,11 @@
 set -euo pipefail
 #ensure directory is set to the location of this script can run no matter where it is run from
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+
 #make sure that destination directories exist as well
 mkdir -p ../data/{reference,variants,populations}
 
-echo "confirm that termproject env is loaded and running"
-
+echo "Ensure termproject environment is loaded before running (unless from slurm job)"
 echo "-----------------------------------------------------"
 echo "Downloading GRCh38 reference genome"
 #first downloading the GRCh38 ref genome

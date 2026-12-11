@@ -12,7 +12,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 POPULATIONS_DIR = DATA_DIR / "populations"
 SEED = 21
-NUMBER_PER_POPULATION = 10
+NUMBER_PER_POPULATION = 80
 POPULATIONS = ['GBR', "CHB"]
 
 panel = pd.read_csv(POPULATIONS_DIR/"samples.panel", sep="\t")

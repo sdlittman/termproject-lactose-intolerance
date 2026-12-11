@@ -10,3 +10,5 @@ dependencies:
   - matplotlib
   - pandas
   - biopython
+  - r-tidyverse
+prefix: /Users/littman/miniforge3/envs/termproject

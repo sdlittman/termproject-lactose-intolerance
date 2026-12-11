@@ -13,4 +13,4 @@ RS_SNP_POS=135851076
 ALIGN_REGION="${CHROM}:${ALIGN_START}-${ALIGN_END}"
 
 REFERENCE="data/reference/reference.fa"
-VCF="data/variants/chromosome2.vcf.gz"
+VCF="data/variants/chromosome2_renamed.vcf.gz"

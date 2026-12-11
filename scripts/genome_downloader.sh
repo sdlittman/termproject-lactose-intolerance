@@ -40,11 +40,8 @@ echo "Saving list of individuals in the variant cell file (VCF)"
 bcftools query -l ../data/variants/chromosome2.vcf.gz > ../data/populations/vcf_samples.txt
 
 echo "-----------------------------------------------------"
-echo "Matching individuals from variant data to population data (only keeping samples present in both)"
-python3 population_panel_filter.py
-
-echo "-----------------------------------------------------"
 echo "Renaming chromosomes to ensure compatability between reference and variants"
+echo "This will likely take a while. Grab a coffee"
 printf '2\tchr2\n' > ../data/variants/chr_mapping.txt
 
 #rename chromosome to chr2, use additional threads if running on talapas
@@ -54,6 +51,42 @@ bcftools annotate --rename-chrs ../data/variants/chr_mapping.txt -Oz \
 #create index file for renamed chromosome 2 file
 bcftools index -t ../data/variants/chromosome2_renamed.vcf.gz
 
-#retrive and save DNA sequence corresponding to +/- 2500  bp around rs4988235 mutation
+echo "-----------------------------------------------------"
+echo "Matching individuals from variant data to population data (only keeping samples present in both)"
+echo "Selecting 10 individuals from GBR and CHB populations"
+python3 filter_and_select_samples.py
+
+echo "-----------------------------------------------------"
+echo "retriving DNA sequence only corresponding to +/- 2500 bp around rs4988235 mutation (LCT region)"
+
+#make sure that region variables are accessible here
+source scripts/regions.sh
+
 samtools faidx ../data/reference/reference.fa \
-chr2:135848576-135853576 > ../data/reference/regulatory_reference.fa
+"$ALIGN_REGION" > ../data/reference/regulatory_reference.fa
+
+echo "-----------------------------------------------------"
+echo "Extracting variants for selected individuals from two populations within LCT region"
+#extract variants for selected individuals from the two populations
+
+#what each line does:
+#-r restrict analysis to alignment region
+#-S file with sample IDs
+#-f retains passing records for variants
+#-m2 -M2 two alleles
+#-v keeps snps and indels
+#"$VCF" original input VCF
+#-Oz produce compressed CVF
+
+bcftools view \
+    -r "$ALIGN_REGION" \
+    -S ../data/populations/all_samples.txt \
+    -f PASS,. \
+    -m2 -M2 \
+    -v snps,indels \
+    "../$VCF" \
+    -Oz \
+    -o ../data/variants/LCT_region.vcf.gz
+
+#index the new limited VCF
+bcftools index -t ../data/variants/LCT_region.vcf.gz

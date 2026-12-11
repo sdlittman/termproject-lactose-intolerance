@@ -45,7 +45,6 @@ python3 population_panel_filter.py
 
 echo "-----------------------------------------------------"
 echo "Renaming chromosomes to ensure compatability between reference and variants"
-echo "this may take a while"
 printf '2\tchr2\n' > ../data/variants/chr_mapping.txt
 
 #rename chromosome to chr2, use additional threads if running on talapas
@@ -54,3 +53,7 @@ bcftools annotate --rename-chrs ../data/variants/chr_mapping.txt -Oz \
 -o ../data/variants/chromosome2_renamed.vcf.gz ../data/variants/chromosome2.vcf.gz
 #create index file for renamed chromosome 2 file
 bcftools index -t ../data/variants/chromosome2_renamed.vcf.gz
+
+#retrive and save DNA sequence corresponding to +/- 2500  bp around rs4988235 mutation
+samtools faidx ../data/reference/reference.fa \
+chr2:135848576-135853576 > ../data/reference/regulatory_reference.fa

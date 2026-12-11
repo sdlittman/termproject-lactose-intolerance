@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=genome_download
-#SBATCH --account=bioe610
+#SBATCH --account=[[PIRG_HERE]]
 #SBATCH --partition=compute
 #SBATCH --nodes=1
 #SBATCH --ntasks=1

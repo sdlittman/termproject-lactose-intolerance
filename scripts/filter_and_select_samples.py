@@ -36,6 +36,8 @@ matched.to_csv(
 #matched = the panel that I want
 rng = random.Random(SEED)
 
+all_samples = []
+
 #select individuals from each of the two populations
 for population in POPULATIONS:
     eligible = sorted(
@@ -53,8 +55,14 @@ for population in POPULATIONS:
         POPULATIONS_DIR / f"{population}_samples.txt", "w"
     ) as f:
         f.write("\n".join(selected) + "\n")
+    
+    all_samples.extend(selected)
 
     print(f"Selected individuals for {population}:")
     for individual in selected:
         print(f"{individual}")
 
+#write all samples txt as well
+with open(POPULATIONS_DIR / "all_samples.txt", "w"
+) as f:
+    f.write("\n".join(all_samples) + "\n")

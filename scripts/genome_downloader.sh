@@ -50,7 +50,7 @@ printf '2\tchr2\n' > ../data/variants/chr_mapping.txt
 
 #rename chromosome to chr2, use additional threads if running on talapas
 bcftools annotate --rename-chrs ../data/variants/chr_mapping.txt -Oz \
---threads "(( ${SLURM_CPUS_PER_TASK:-1} - 1))" \
+--threads "$(( ${SLURM_CPUS_PER_TASK:-1} - 1))" \
 -o ../data/variants/chromosome2_renamed.vcf.gz ../data/variants/chromosome2.vcf.gz
 #create index file for renamed chromosome 2 file
 bcftools index -t ../data/variants/chromosome2_renamed.vcf.gz

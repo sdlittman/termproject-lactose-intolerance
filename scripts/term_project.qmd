@@ -5,7 +5,122 @@ date: "2026-12-10"
 format: "html"
 ---
 
+```{r}
+#| label: setup r
+#| include: false
+#Load libraries, add datasets
+library(tidyverse)
+library(here)
+library(ggplot2)
+
+df_CHB <- read_tsv(here("results", "CHB_genotypes.tsv"), col_names = c("Individual", "Genotype"))
+df_GBR <- read_tsv(here("results", "GBR_genotypes.tsv"), col_names = c("Individual", "Genotype"))
+
+#adding allele columns
+df_CHB <- df_CHB %>%
+  separate_wider_delim(
+    Genotype,
+    delim = "|",
+    names = c("allele1", "allele2"),
+    cols_remove = FALSE
+  ) %>% #ensure that all are integers
+    mutate(across(c(allele1, allele2), as.integer))
+
+df_GBR <- df_GBR %>%
+  separate_wider_delim(
+    Genotype,
+    delim = "|",
+    names = c("allele1", "allele2"),
+    cols_remove = FALSE
+  ) %>%
+    mutate(across(c(allele1, allele2), as.integer))
+
+#adding categorical genotype labels
+df_CHB <- df_CHB %>%
+  mutate(
+    Zygosity = case_when(
+      Genotype == "0|0" ~ "Homozygous reference",
+      Genotype %in% c("0|1", "1|0") ~ "Heterozygous",
+      Genotype == "1|1" ~ "Homozygous SNP"
+    )
+  )
+
+df_GBR <- df_GBR %>%
+  mutate(
+    Zygosity = case_when(
+      Genotype == "0|0" ~ "Homozygous reference",
+      Genotype %in% c("0|1", "1|0") ~ "Heterozygous",
+      Genotype == "1|1" ~ "Homozygous SNP"
+    )
+  )
+
+#making combined dataset
+df_combined <- bind_rows(
+  CHB = df_CHB,
+  GBR = df_GBR,
+  .id = "Population"
+)
+
+#defining zygosity as a factor with specified levels for easier ordering and such
+df_combined <- df_combined %>%
+  mutate(Zygosity = factor(
+    Zygosity,
+    levels = c(
+      "Homozygous reference",
+      "Heterozygous",
+      "Homozygous SNP"
+    )
+  ))
+```
+
 Notes: 
 - ensure conda env is activated prior to rendering qmd.
-- Run genome_downloader.sh prior to rendering qmd
+- Run genome_downloader.sh prior to rendering qmd. You can run genome_downloader.sh locally or on Talapas
+with genome_downloader.sbatch
+
+# Introduction
+Lactose is a sugar commonly found in milk produced by mammals. Most mammals lose their ability to digest lactose after being weaned, meaning they are unable to digest lactose after becoming juveniles/adults. Lactose is digested by the lactase enzyme, coded for by the *LCT* gene. However, some humans are able to retain lactase enzyme production into adulthood, allowing them to continue to drink milk past the weaning stage -- a trait known as "lactase persistance." 
+
+There are several known mutations that case lactase persistance. Interestingly, the most common mutation, rs4988235, is a SNP within the neighboring regulatory *MCM6* gene. Individuals homozygous for this mutation retain high lactase production into adulthood. Heterozygous individuals also retain lactase persistance, although with slightly lower lactase production. Individuals lacking this mutation are generally lactose intolerant in adulthood.
+
+Certain populations, especially those from Europe, have been practicing "dairying," or raising dairy-producing animals (such as cows) to produce milk, for thousands of years. This analysis examines the variation in rs4988235 SNP frequency between Han Chinese populations (CHB) and populations from Great Britain (GBR).
+
+# Data sourcing
+Sequences were obtained from the 1000 Genomes project 20190312_biallelic_SNV_and_INDEL dataset. Reference genome GRCh38 was used for alignment. 80 individuals from each population were analyzed for the presence of the rs4988235 SNP at location 135851076 on chromosome 2.
+
+```{r}
+#| label: minor analysis
+#| include: false
+df_stats <- df_combined %>%
+  count(Population, Zygosity, .drop = FALSE) %>%
+  group_by(Population) %>%
+  mutate(Percentage = 100 * n / sum(n)) %>%
+  ungroup()
+
+#output results table
+write.csv(df_stats, here("results", "computed_genotype_freq_all_pop.csv"), row.names = FALSE)
+```
+
+# (Minor) analysis
+```{r}
+#| label: fig-zygosity-distribution
+#| fig-cap: "Comparison of genotypes of rs4988235 mutation in *MCM6* between Han Chinese (CHB) populations and populations from Great Britain (GBR). 80 individuals per population."
+#| echo: false
+
+
+genotype_freq_plot <- ggplot(df_stats, aes(
+  x=Zygosity, y=Percentage, fill=Population)) +
+  geom_col(position="dodge") +
+  labs(
+    title = "Genotype frequencies by population",
+    x="Zygosity",
+    y="Frequency (%)",
+    fill = "Population"
+  ) + theme_classic()
+genotype_freq_plot
+
+suppressMessages(ggsave("genotype_frequencies.png", path = here("results") ))
+```
+
+Of the individuals examined in @fig-zygosity-distribution, all of the members of the Han Chinese population did not have the rs4988235 mutation, while a majority of the population from Great Britain had either one or two copies of the SNP. This is consistant with the "dairying" practices discussed above, in which Europeans practiced dairying, while it was rare among many Asian groups. This accounts for the higher frequencies of rs4988235 in the population from Great Britain, as there would have been an evolutionary advantage to individuals who were able to digest and gain nutrients from the milk created by the dairying practice.
 

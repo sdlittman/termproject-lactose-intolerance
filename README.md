@@ -1,40 +1,36 @@
-# Lactose intolerance analysis between Han Chinese and Great Britian populations
+# Lactose intolerance analysis between Han Chinese and Great Britain populations
 
 Data originally collected by 1000 genomes project.
 - Dataset used: 20190312_biallelic_SNV_and_INDEL
 - Reference genome used for alignment: GRCh38
 
-This data was analyzed for term project of BioE Comp Tools Fa2026. This repository contains the script needed to do basic dataset exploration and more in-depth analysis on variance of four selected genes (280, 212, 174, and 483), which have the highest variance in the dataset.
-
 ## Data overview:
-For original dataset collection as noted in Doe et al., researchers raised 80 threespine stickleback (*Gasterosteus aculeatus*) from two host genotypes under two microbiota treatments (conventional vs. mono-associated; n = 20 per group) and profiled gut gene expression with RNA-seq.
+This data was analyzed for term project of BioE Comp Tools Fa2026. This repository contains the scripts needed to download and perform analysis of 80 individuals of Han Chinese and Great British ancestry, specifically examining the presence of lactase persistance variant rs4988235.
 
-## Data availability
-| Data | Repository | Accession |
-|------|------------|-----------|
-| Raw sequencing reads (FASTQ) | [NCBI SRA](https://www.ncbi.nlm.nih.gov/sra) | BioProject [PRJNA000000](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA000000) |
-| Processed gene counts | [NCBI GEO](https://www.ncbi.nlm.nih.gov/geo/) | Series [GSE000000](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE000000) |
-| Sample metadata | NCBI BioSample | SAMN00000001–SAMN00000080 |
-| Reference genome | [NCBI Assembly](https://www.ncbi.nlm.nih.gov/assembly) | [GCF_016920845.1](https://www.ncbi.nlm.nih.gov/assembly/GCF_016920845.1/) (GAculeatus_UGA_version5) |
-
-Raw reads can be downloaded from the SRA BioProject above. Stickle_RNAseq.tsv was processed for this dataset, see in data/
+genome_downloader.sh downloads all necessary variant, reference, and population files from the 1000 genomes project database.
 
 ## Repository structure
 
 ```
 Homework2/
-├── README.md              <- you are here
-├── environment.yml        <- conda environment (exact versions)
-├── data/
-│   └── Stickle_RNAseq.tsv    <- 80 fish x 600 genes, raw counts
+├── README.md                          <- you are here
+├── environment.yml                    <- conda environment (exact versions), named 'termproject'
+├── data/                              <- created by genome_downloader.sh, not present in repository
+│   ├── populations/                   <- contains metadata about samples
+│   ├── reference/                     <- contains nucleotide sequence of chr2 reference genome from GRCh38
+│   └── variants/                      <- contains genetic variation of samples relative to reference genome
 ├── scripts/
-│   └── analyze_stickleback.R   <- script to generate figures in results
+│   ├── filter_and_select_samples.py   <- filters and selects individuals from target populations
+│   ├── genome_downloader.sbatch       <- SLURM batch script for submitting genome_downloader.sh job to talapas
+│   ├── genome_downloader.sh           <- downloads and prepares genomic data for analysis
+│   ├── regions.sh                     <- defines genomic region/s of interest as variables
+│   ├── term_project.qmd               <- Quarto document containing analysis and interpretation of data
+│   └── term_project.html              <- sample rendered HTML report
 └── results/
-    └── figures/           <- output figures from analyze_stickleback.R
-
-    ## Requirements
-
-    - R >= 4.3 with `tidyverse`
+    ├── CHB_genotypes.tsv              <- individual genotypes for the Han Chinese population
+    ├── GBR_genotypes.tsv              <- individual genotypes for the British population
+    ├── computed_genotype_freq_all_pop.csv <- genotype counts and frequencies for both populations, from qmd analysis
+    └── genotype_frequencies.png       <- bar chart comparing genotype frequencies between populations, from qmd analysis
 
     Recreate the exact environment with:
 
@@ -42,10 +38,20 @@ Homework2/
     conda env create -f environment.yml
     conda activate homework```
 
+    This should be done automatically within slurm job, but will need to be done manually if running locally
 
     ## Reproducing the results
     ```bash
-    # 1. After cloning repo, run the following:
-    Rscript analyze_stickleback.R
+    ## Locally:
+
+    ### After cloning repo and activating environment, run the following from the main directory:
+    scripts/genome_downloader.sh
+    quarto render scripts/term_project.qmd
+
+    ## On talapas or other HPC (environment doesn't have to have been created yet for this step):
+    sbatch genome_downloader.sbatch
+    quarto render scripts/term_project.qmd
     ```
+
+
     

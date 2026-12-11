@@ -49,6 +49,8 @@ Homework2/
     quarto render scripts/term_project.qmd
 
     ## On talapas or other HPC (environment doesn't have to have been created yet for this step):
+    #first, make sure your correct PIRG is added. Then run:
+    
     sbatch genome_downloader.sbatch
     quarto render scripts/term_project.qmd
     ```

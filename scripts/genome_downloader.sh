@@ -60,7 +60,7 @@ echo "-----------------------------------------------------"
 echo "retriving DNA sequence only corresponding to +/- 2500 bp around rs4988235 mutation (LCT region)"
 
 #make sure that region variables are accessible here
-source scripts/regions.sh
+source regions.sh
 
 samtools faidx ../data/reference/reference.fa \
 "$ALIGN_REGION" > ../data/reference/regulatory_reference.fa
@@ -90,3 +90,21 @@ bcftools view \
 
 #index the new limited VCF
 bcftools index -t ../data/variants/LCT_region.vcf.gz
+
+echo "-----------------------------------------------------"
+echo "Extracting genotype for all individuals at RS4988235 site (Chr2:135851076)"
+
+#for gbr samples
+bcftools query \
+    -r "${CHROM}:${RS_SNP_POS}-${RS_SNP_POS}" \
+    -S ../data/populations/GBR_samples.txt \
+    -f '[%SAMPLE\t%GT\n]' \
+    ../data/variants/LCT_region.vcf.gz \
+    > ../results/GBR_genotypes.tsv
+
+bcftools query \
+    -r "${CHROM}:${RS_SNP_POS}-${RS_SNP_POS}" \
+    -S ../data/populations/CHB_samples.txt \
+    -f '[%SAMPLE\t%GT\n]' \
+    ../data/variants/LCT_region.vcf.gz \
+    > ../results/CHB_genotypes.tsv

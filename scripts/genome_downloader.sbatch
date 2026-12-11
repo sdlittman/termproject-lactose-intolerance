@@ -17,7 +17,7 @@ set -eo pipefail
 module load miniconda3/20240410
 
 ENV_NAME="termproject"
-if conda env list | grep -qE "^${$ENV_NAME}"; then
+if conda env list | grep -qE "^${ENV_NAME}"; then
 	conda env update -n "$ENV_NAME" -f environment.yml --prune #environment exists, update only
 else
 	conda env create -f environment.yml #if environment doesn't exist, create from yml

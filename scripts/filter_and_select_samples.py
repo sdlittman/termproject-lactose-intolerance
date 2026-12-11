@@ -22,7 +22,7 @@ sample_ids = (POPULATIONS_DIR / "vcf_samples.txt").read_text().splitlines()
 #ensuring only individuals present in sample_ids from variant file are present in the samples.panel file
 matched = panel[panel["sample"].isin(sample_ids)]
 
-print("Filtered sample counts with GBR and CHB ethnicity:")
+print("Filtered sample counts with GBR and CHB populations:")
 #counting remaining GBR and CHB samples
 for population in ["GBR", "CHB"]:
     count = len(matched[matched["pop"] == population])

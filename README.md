@@ -52,6 +52,7 @@ Homework2/
     #first, make sure your correct PIRG is added. Then run:
     
     sbatch genome_downloader.sbatch
+    #after batch job finishes running, you can
     quarto render scripts/term_project.qmd
     ```
 
